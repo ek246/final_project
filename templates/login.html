@@ -22,10 +22,14 @@
 
         <p id="login-message" role="status"></p>
         <p><a href="/calculation-history">Calculation history</a></p>
+        <p id="account-settings-link" hidden>
+            <a href="/account-settings">Account Settings</a>
+        </p>
     </main>
     <script>
         const form = document.querySelector("#login-form");
         const loginMessage = document.querySelector("#login-message");
+        const accountSettingsLink = document.querySelector("#account-settings-link");
         form.addEventListener("submit", async (event) => {
           event.preventDefault();
           loginMessage.textContent = "";
@@ -70,6 +74,7 @@
         const { username } = await accountResponse.json();
         form.reset();
         loginMessage.textContent = `Login successful. Welcome, ${username}.`;
+        accountSettingsLink.hidden = false;
         
       } catch {
         loginMessage.textContent = "Could not complete login. Please try again.";
