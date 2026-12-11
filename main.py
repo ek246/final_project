@@ -116,6 +116,57 @@ def calculation_history_page():
 @app.get("/modify-calculation-history", response_class = FileResponse)
 def modify_calculation_history_page():
     return FileResponse(TEMPLATES_DIR / "modify_calculation_history.html", media_type="text/html")
+@app.get("/account-settings", response_class=FileResponse)
+def account_settings():
+    return FileResponse(TEMPLATES_DIR/ "account_settings.html",
+                        media_type="text/html",)
+@app.put("/me/password")
+def change_password(password_data: PasswordChange, current_user: Users= Depends(get_current_user), db: Session= Depends(get_db)):
+    new_password= password_data.new_password
+    if new_password!= password_data.confirm_password:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                            detail= "Passwords are not the same")
+    if len(new_password) < 8:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                            detail= "Password is below 8 characters")
+    if "\x00" in new_password or len(new_password.encode("utf-8")) > 72:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                            detail= "Password is too long and must not have any null characters. Please try a new one")
+
+    db.refresh(current_user, with_for_update= True)
+    try:
+        valid_password= current_user.verify_password(password_data.current_password)
+    except ValueError:
+        valid_password= False
+
+    if not valid_password:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                            detail= "Old password was incorrect")
+    current_user.password_hash= Users.hash_password(new_password)
+    db.commit()
+
+    return{"message": "Password change complete"}
+@app.put("/me/profile")
+def update_profile(profile: ProfileUpdate, current_user: Users= Depends(get_current_user), db: Session= Depends(get_db)):
+    current_user.username= profile.username
+    current_user.email= str(profile.email)
+
+    try:
+        db.commit()
+    except IntegrityError as e:
+        db.rollback()
+        if getattr(e.orig, "pgcode", None) == "23505":
+            raise HTTPException(status_code= status.HTTP_409_CONFLICT,
+                                detail= "Username or email is already being used") from e
+        raise
+    db.refresh(current_user)
+    return {
+        "id": current_user.id,
+        "username": current_user.username,
+        "email": current_user.email
+    }
+        
+    
 "Browse calculations"
 @app.get(
     "/calculations",
