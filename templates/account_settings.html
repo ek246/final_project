@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Account Settings</title>
+</head>
+<body>
+    <main>
+        <h1>Account Settings</h1>
+    </main>
+
+    <section>
+        <h2>Edit profile</h2>
+        <form id="profile-form" method="post">
+            <fieldset id="profile-fields" disabled>
+                <legend>User Information</legend>
+
+                <p>
+                    <label for="username">Username</label>
+                    <input id="username" name="username" type="text" autocomplete="username" required>
+                </p>
+                <p>
+                <label for="email">Email</label>
+                <input id="email" name="email" type="text" autocomplete="email" required>                
+                </p>
+                <button type="submit">Review edits</button>
+            </fieldset> 
+        </form>
+        <section id="profile-review" hidden>
+            <h3>Review your changes</h3>
+            <ul id="profile-changes"></ul>
+            <button id="return-to-editing" type="button">Return To Editing</button>
+            <button id="accept-changes" type="button">Accept changes</button>
+        </section>
+
+        <p id="profile-message" role="status"></p>
+    </section>
+    <section>
+        <h2>Change password</h2>
+
+        <form id="password-form" method="post">
+            <fieldset id="password-fields" disabled>
+                <legend>Password information</legend>
+                <p>
+                    <label for="current-password">Current Password</label>
+                    <input id="current-password" name="current-password" type="password" autocomplete="current-password" required>
+                </p>
+                <p>
+                    <label for="new-password">New Password</label>
+                    <input id="new-password" name="new-password" type="password" autocomplete="new-password" required>
+                </p>
+                <p>
+                    <label for="confirm-password">Accept New Password</label>
+                    <input id="confirm-password" name="confirm-password" type="password" autocomplete="confirm-password" required>
+                </p>
+                <button type="submit">Change password</button>
+            </fieldset>
+        </form>
+        <p id="password-message" role="status"></p>
+    </section>
+</body>    
+</html>

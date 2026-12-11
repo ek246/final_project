@@ -17,3 +17,12 @@ class UserRead(BaseModel):
     username: str
     email: EmailStr
     created_at: datetime
+
+class ProfileUpdate(BaseModel):
+    username: str = Field (min_length=3, max_length=50)
+    email: EmailStr = Field (max_legth=255)
+
+class PasswordChange(BaseModel):
+    current_password: str = Field(min_length=1)
+    new_password: str
+    confirm_password: str
