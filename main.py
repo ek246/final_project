@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.users import Users
 from app.models.calculator import Calculator, CalculatorFactory
-from app.schemas.userSchema import UserCreate, UserRead, UserLogin
+from app.schemas.userSchema import UserCreate, UserRead, UserLogin, PasswordChange, ProfileUpdate
 from app.schemas.calculatorSchema import CalculationRead, CalculationCreate, CalculationAdd
 
 from fastapi import FastAPI, HTTPException, Request, Depends, status 
@@ -125,14 +125,16 @@ def change_password(password_data: PasswordChange, current_user: Users= Depends(
     new_password= password_data.new_password
     if new_password!= password_data.confirm_password:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
-                            detail= "Passwords are not the same")
+                            detail= "Passwords do not match")
     if len(new_password) < 8:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
                             detail= "Password is below 8 characters")
     if "\x00" in new_password or len(new_password.encode("utf-8")) > 72:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
                             detail= "Password is too long and must not have any null characters. Please try a new one")
-
+    if len(new_password) > 50:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                                    detail= "Password is above 50 characters")
     db.refresh(current_user, with_for_update= True)
     try:
         valid_password= current_user.verify_password(password_data.current_password)
