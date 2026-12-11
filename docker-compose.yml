@@ -22,7 +22,7 @@ services:
   # Service: db (PostgreSQL)
   db:
     image: postgres:17
-    container_name: postgres_db
+    container_name: postgres_db_2
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
