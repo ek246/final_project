@@ -74,9 +74,4 @@ python -m pytest tests/e2e/ -v
 
 The Playwright fixture starts and stops FastAPI on port `8000` and supplies a test JWT signing key. If you started Uvicorn manually on port `8000`, stop it before running the Playwright tests.
 
-## Documentation
 
-documentation folder containing screenshots is included. It contains:
-
-- Collection of screenshots of successful GitHub Actions, Playwright E2E Tests and Frontend application tests:
-[Collection of required screenshots](documentation/Module_14_screenshots.docx)
