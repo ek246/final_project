@@ -47,6 +47,7 @@ jobs:
       - name: Run tests
         run: |
           source venv/bin/activate
+          export JWT_SECRET="$(openssl rand -hex 32)"
           pytest tests/unit/ --cov=app --junitxml=test-results/junit.xml
           pytest tests/integration/
           pytest tests/e2e/
