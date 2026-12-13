@@ -1,6 +1,6 @@
 # 📎 Quick Links
 
-https://hub.docker.com/repository/docker/edocidss22/final_part4/general
+https://hub.docker.com/repository/docker/edocidss22/final_project/general
 ## Run the application locally
 
 From the project folder containing `main.py` and `docker-compose.yml`, run:
@@ -40,6 +40,7 @@ source venv/bin/activate
 docker compose up -d db
 export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/fastapi_db"
 export TEST_DATABASE_URL="postgresql://postgres:postgres@localhost:5432/fastapi_test_db"
+export JWT_SECRET="$(python -c 'import secrets; print(secrets.token_hex(32))')"
 python -m pytest
 ```
 
