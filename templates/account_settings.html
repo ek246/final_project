@@ -58,5 +58,136 @@
         </form>
         <p id="password-message" role="status"></p>
     </section>
+    <script>
+        const profileForm= document.querySelector("#profile-form");
+        const passwordForm= document.querySelector("#password-form");
+        const profileFields= document.querySelector("#profile-fields");
+        const passwordFields= document.querySelector("#password-fields");
+        const usernameInput= document.querySelector("#username");
+        const emailInput= document.querySelector("#email");
+        const profileReview = document.querySelector("#profile-review");
+        const profileChanges= document.querySelector("#profile-changes");
+        const profileMessage= document.querySelector("#profile-message");
+        const passwordMessage= document.querySelector("#password-message");
+        const returnButton= document.querySelector("#return-to-editing");
+        const acceptButton= document.querySelector("#accept-changes");
+        let savedProfile;
+        let draftProfile;
+
+        async function accountRequest(path, data) {
+    const token = localStorage.getItem("access_token");
+    if (!token) {
+        throw new Error("Please sign in to manage your account.");
+    }
+
+    const headers = { Authorization: `Bearer ${token}` };
+    const options = { headers };
+
+    if (data !== undefined) {
+        options.method = "PUT";
+        headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(data);
+    }
+
+    const response = await fetch(path, options);
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        if (response.status === 401) {
+            throw new Error("Please sign in again to manage your account.");
+        }
+
+        throw new Error(
+            typeof result.error === "string"
+                ? result.error
+                : "Could not complete your request. Check your entries and try again."
+        );
+    }
+
+    return result;
+}
+        async function loadaccountSettings() {
+            try {
+                savedProfile= await accountRequest("/me");
+                usernameInput.value= savedProfile.username;
+                emailInput.value= savedProfile.email;
+                profileFields.disabled= false;
+                passwordFields.disabled= false;
+            } catch (error) {
+                profileMessage.textContent= error.message;
+            }
+            
+        }     
+        profileForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            profileMessage.textContent= "";
+            draftProfile= {
+                username: usernameInput.value,
+                email: emailInput.value,
+            };
+            profileChanges.replaceChildren();
+             for (const [field, label] of [["username", "Username"], ["email", "Email"]]) {
+            if (draftProfile[field] !== savedProfile[field]) {
+                const item = document.createElement("li");
+                item.textContent = `${label}: ${savedProfile[field]} → ${draftProfile[field]}`;
+                profileChanges.append(item);
+            }
+        }
+        if (!profileChanges.childElementCount){
+            profileMessage.textContent = "Make a change before reviewing your profile.";
+            return;
+        }
+        profileFields.disabled= true
+        profileReview.hidden= false
+        });
+    function returnToEditing() {
+        profileReview.hidden= true;
+        profileFields.disabled= false;
+    }
+    returnButton.addEventListener("click", returnToEditing);
+    acceptButton.addEventListener("click", async (params) => {
+        profileMessage.textContent= "";
+        acceptButton.disabled= true;
+        returnButton.disabled= true;
+
+        try {
+            savedProfile = await accountRequest("/me/profile", draftProfile);
+            usernameInput.value = savedProfile.username;
+            emailInput.value = savedProfile.email;
+            profileMessage.textContent = "Your profile changes have been saved.";
+            returnToEditing();
+        } catch (error) {
+            profileMessage.textContent = error.message;
+        } finally {
+            acceptButton.disabled = false;
+            returnButton.disabled = false;
+        }
+    });
+    passwordForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        passwordMessage.textContent= "";
+
+        const passwords = {
+            current_password: document.querySelector("#current-password").value,
+            new_password: document.querySelector("#new-password").value,
+            confirm_password: document.querySelector("#confirm-password").value,
+             };
+        if (passwords.new_password !== passwords.confirm_password) {
+            passwordMessage.textContent = "New passwords do not match.";
+            return;
+        }    
+        passwordFields.disabled = true
+        try {
+            const result = await accountRequest("/me/password", passwords);
+            passwordForm.reset();
+            passwordMessage.textContent = result.message || "Password change complete.";
+        } catch (error) {
+            passwordMessage.textContent = error.message
+        } finally {
+            passwordFields.disabled = false
+        }
+    });
+    loadaccountSettings();
+    </script>
 </body>    
 </html>
