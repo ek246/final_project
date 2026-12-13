@@ -33,7 +33,8 @@ only edited your profile, continue using your existing password.
 
 I verified that **Return To Editing** preserves the draft without saving, that the
 app rejects profile details already used by another account, and that I could
-sign in again with the saved email after updating my profile.
+sign in again with the saved email after updating my profile. I also verified that a blank current password field was rejected
+ 
 
 ## Testing
 Run Docker and open Bash in the project folder that has 'main' and 'docker-compose.yml'.
