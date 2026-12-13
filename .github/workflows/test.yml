@@ -93,8 +93,8 @@ jobs:
         with:
           push: true
           tags: |
-            edocidss22/final_part5:latest
-            edocidss22/final_part5:${{ github.sha }}
+            edocidss22/final_project:latest
+            edocidss22/final_project:${{ github.sha }}
           platforms: linux/amd64
-          cache-from: type=registry,ref=edocidss22/final_part5:cache
-          cache-to: type=registry,ref=edocidss22/final_part5:cache,mode=max
+          cache-from: type=registry,ref=edocidss22/final_project:cache
+          cache-to: type=registry,ref=edocidss22/final_project:cache,mode=max
