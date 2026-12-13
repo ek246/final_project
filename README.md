@@ -15,6 +15,26 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
 Keep the terminal open. Open the [login page](http://127.0.0.1:8000/login). If you need an account, [register](http://127.0.0.1:8000/register) first. After logging in, select **Calculation history** to browse or view saved calculations. Select **Modify calculation history** to add, edit, or delete them.
+## Account Settings
+After signing in, select **Account Settings** to update your username, email,
+or password.
+
+- To update your profile, edit your username or email and select **Review edits**.
+  The preview shows your current and proposed values. Select **Return To Editing**
+  to keep your draft without saving, or **Accept changes** to save it.
+- If another account already uses the requested username or email, the app
+  displays an error and keeps your saved profile unchanged.
+- To change your password, enter your current password, enter the new password
+  twice, and select **Change password**.
+
+After changing your email, use the new email the next time you sign in. If you
+only edited your profile, continue using your existing password.
+### Manual verification
+
+I verified that **Return To Editing** preserves the draft without saving, that the
+app rejects profile details already used by another account, and that I could
+sign in again with the saved email after updating my profile.
+
 ## Testing
 Run Docker and open Bash in the project folder that has 'main' and 'docker-compose.yml'.
 ## Setting up for the first time
